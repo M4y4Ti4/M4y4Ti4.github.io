@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Maya Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fixed left menu in big tight type; right side is one horizontal rail of square projects, focused one sharp, neighbours faded */
+:root{--bg:#fff;--ink:#111;--mute:#8c8c8c;--line:rgba(0,0,0,.16);--chip:rgba(17,17,17,.62);--sans:'Inter Tight','Helvetica Neue',Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--side:clamp(220px,21vw,320px);color-scheme:light}
+/* Your background picture. Delete this line to remove it. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("background.jpg") right bottom/40% no-repeat;opacity:.8}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans);overflow:hidden;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+.app{--cw:clamp(240px,min(calc((100vw - var(--side)) * .56),72vh),820px);--gap:calc(var(--cw) * .14);display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+aside{display:flex;flex-direction:column;justify-content:space-between;padding-block:20px;min-width:0;padding-right:16px}
+.brand{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.bottom{display:flex;flex-direction:column;gap:18px}
+nav{display:flex;flex-direction:column}
+nav a,nav button{font:700 clamp(34px,3.5vw,54px)/.9 var(--sans);letter-spacing:-.055em;color:var(--mute);text-decoration:none;transition:color .15s}
+nav a:hover,nav button:hover,nav [aria-current]{color:var(--ink)}
+.status{display:block;position:relative;background:#1b1b1b;color:#fff;padding:11px 12px 13px;font:400 12px/1.2 var(--mono);overflow:hidden}
+.status .row{display:flex;justify-content:space-between;gap:12px}
+.status .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.status .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+main{position:relative;min-width:0;height:100%}
+.rail{position:relative;display:flex;align-items:center;gap:var(--gap);height:100%;overflow-x:auto;overflow-y:hidden;padding-inline:calc(50% - var(--cw) / 2);scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.rail::-webkit-scrollbar{display:none}
+.rail.drag{cursor:grabbing}
+.card{position:relative;flex:0 0 var(--cw);width:var(--cw);aspect-ratio:1;will-change:transform,opacity,filter}
+.card img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.62));pointer-events:none}
+.marks{position:absolute;inset:-14px;pointer-events:none}
+.marks::before,.marks::after{content:"";position:absolute}
+.marks::before{inset:0 -14px;border-block:1px solid var(--line)}
+.marks::after{inset:-14px 0;border-inline:1px solid var(--line)}
+.cap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:clamp(12px,2.2vw,28px);color:#fff;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+.chip{background:var(--chip);padding:3px 8px;display:inline-block}
+.title{font:700 clamp(15px,1.3vw,19px)/1.2 var(--sans);letter-spacing:-.02em}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags .chip{font:400 clamp(9px,.75vw,11px)/1.3 var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:2px 6px}
+.cap p{margin:0;font:500 clamp(14px,1.3vw,19px)/1.25 var(--sans);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hint{position:absolute;right:16px;bottom:20px;font:400 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);transition:opacity .4s;pointer-events:none}
+.hint.gone{opacity:0}
+dialog{border:1px solid var(--line);padding:20px;width:min(600px,calc(100% - 32px));background:var(--bg);color:var(--ink);box-sizing:border-box}
+dialog::backdrop{background:rgba(255,255,255,.88)}
+dialog img{display:block;width:100%;max-height:55vh;object-fit:contain;margin-bottom:14px}
+dialog h2{font:700 24px/1.1 var(--sans);letter-spacing:-.03em;margin:0}
+dialog p{margin:8px 0 14px;max-width:60ch}
+dialog .links{display:flex;gap:18px;margin-bottom:14px}
+dialog .em{font-family:var(--mono);user-select:all}
+@media (max-width:800px){
+  body{overflow:hidden}
+  .app{--side:0px;--cw:min(76vw,52vh);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  aside{padding-right:0;gap:10px;padding-block:14px 0}
+  .bottom{gap:10px}
+  nav{flex-direction:row;flex-wrap:wrap;column-gap:14px}
+  nav a,nav button{font-size:26px}
+  .status{order:-1}
+  .brand{display:none}
+  .hint{right:0}
+  .rail{scroll-snap-type:x mandatory}
+  .card{scroll-snap-align:center}
+}
+@media (pointer:coarse){.rail{scroll-snap-type:x mandatory}.card{scroll-snap-align:center}.rail{cursor:auto}}
+@media (prefers-reduced-motion:reduce){nav a,nav button{transition:none}}
+</style>
+
+<div class="app">
+  <aside>
+    <div class="brand" id="brand"></div>
+    <div class="bottom">
+      <nav aria-label="Main">
+        <a href="#" id="n-projects" aria-current="page">Projects</a>
+        <button type="button" id="n-about">About</button>
+        <a id="n-sc" target="_blank" rel="noopener">SoundCloud</a>
+        <a id="n-ig" target="_blank" rel="noopener">Instagram</a>
+        <button type="button" id="n-contact">Contact</button>
+      </nav>
+      <div class="status" aria-live="polite">
+        <div class="row"><span class="t" id="s-title"></span><span id="s-count"></span></div>
+        <div class="bar" id="s-bar"></div>
+      </div>
+    </div>
+  </aside>
+  <main>
+    <div class="rail" id="rail" aria-label="Projects"></div>
+    <div class="hint" id="hint">Scroll →</div>
+  </main>
+</div>
+
+<dialog id="detail">
+  <img id="d-img" alt="">
+  <h2 id="d-title"></h2>
+  <p id="d-text"></p>
+  <div class="links" id="d-links"></div>
+  <form method="dialog"><button>close</button></form>
+</dialog>
+
+<script>
+// EDIT HERE ------------------------------------------------------------
+const SITE={
+  name:"Maya",
+  email:"your@email.com",
+  about:"Write a short bio here.",
+  soundcloud:"https://soundcloud.com/",
+  instagram:"https://instagram.com/"
+};
+// P(title, tags, description, image, link). Image example: "images/room.jpg" (blank = placeholder).
+// Order matters: neighbours in this list sit next to each other on the page.
+const P=(title,tags,text="Add a short description.",img="",link="")=>({title,tags:tags.split(" "),text,img,link});
+const PROJECTS=[
+  P("Hybrid room acoustics simulation","acoustics simulation research","Wave and geometric methods in one simulation pipeline."),
+  P("Hearing research platform","hearing research python","Python platform for personalised hearing compensation filters."),
+  P("Listening test (placeholder)","hearing research audio"),
+  P("Acoustics study (placeholder)","acoustics research"),
+  P("Audio tool (placeholder)","audio code python"),
+  P("Face tracking → Sonic Pi","vision code music","Controlling Sonic Pi with face tracking over OSC."),
+  P("Live coding set (placeholder)","code music performance"),
+  P("Audiovisual piece (placeholder)","vision art code"),
+  P("Generative visuals (placeholder)","art visual code"),
+  P("Sound installation (placeholder)","acoustics art audio"),
+  P("Artwork 1 (placeholder)","art visual"),
+  P("Artwork 2 (placeholder)","art visual"),
+  P("Cover art (placeholder)","art visual music"),
+  P("Track 1 (placeholder)","music production"),
+  P("Track 2 (placeholder)","music production dj"),
+  P("DJ mix 1 (placeholder)","dj music"),
+  P("DJ mix 2 (placeholder)","dj music"),
+  P("Club night (placeholder)","dj performance")
+];
+// ----------------------------------------------------------------------
+
+const $=id=>document.getElementById(id);
+const rail=$('rail'), dlg=$('detail');
+$('brand').textContent=SITE.name;
+$('n-sc').href=SITE.soundcloud; $('n-ig').href=SITE.instagram;
+
+const colour=t=>t.includes("dj")?"#d65db1":t.includes("research")?"#2b59c3":t.includes("code")?"#17a398":t.includes("music")?"#f2b134":"#e4572e";
+function placeholder(i){
+  let s='';
+  for(let k=1;k<9;k++) s+=`<circle cx="${(i%3)*300}" cy="${(i%2)*600}" r="${k*(50+i*4)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${4+i%4*5}"/>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="100%" height="100%" fill="${colour(PROJECTS[i].tags)}"/>${s}</svg>`);
+}
+function openDialog(img,title,text,links){
+  $('d-img').hidden=!img; if(img){$('d-img').src=img;$('d-img').alt=title}
+  $('d-title').textContent=title; $('d-text').textContent=text;
+  const box=$('d-links'); box.replaceChildren();
+  (links||[]).forEach(l=>{
+    if(l.href){const a=document.createElement('a');a.href=l.href;a.target='_blank';a.rel='noopener';a.textContent=l.label;box.append(a)}
+    else{const s=document.createElement('span');s.className='em';s.textContent=l.label;box.append(s)}
+  });
+  dlg.showModal();
+}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('n-about').onclick=()=>openDialog('',SITE.name,SITE.about);
+$('n-contact').onclick=()=>openDialog('','Contact','',[{label:SITE.email}]);
+$('n-projects').onclick=e=>{e.preventDefault();go(0)};
+
+const cards=PROJECTS.map((p,i)=>{
+  const src=p.img||placeholder(i);
+  const el=document.createElement('article'); el.className='card'; el.tabIndex=0; el.setAttribute('aria-label',p.title);
+  const im=new Image(); im.alt=''; im.src=src; im.draggable=false;
+  const marks=document.createElement('div'); marks.className='marks';
+  const cap=document.createElement('div'); cap.className='cap';
+  const t=document.createElement('span'); t.className='chip title'; t.textContent=p.title;
+  const tg=document.createElement('div'); tg.className='tags';
+  p.tags.slice(0,3).forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x;tg.append(c)});
+  const d=document.createElement('p'); d.textContent=p.text;
+  cap.append(t,tg,d); el.append(marks,im,cap); rail.append(el);
+  el.addEventListener('click',()=>{
+    if(justDragged) return;
+    if(i===current) openDialog(src,p.title,p.text,p.link?[{label:'Open project ↗',href:p.link}]:[]); else go(i);
+  });
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.click()}});
+  return el;
+});
+
+// Scrolling: wheel and drag feed a target, a loop eases toward it, then it settles on the nearest project.
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches, coarse=matchMedia('(pointer:coarse)').matches;
+let stops=[], target=0, cur=0, raf=0, idle=0, current=0, justDragged=false, drag=null;
+const clamp=v=>Math.max(0,Math.min(rail.scrollWidth-rail.clientWidth,v));
+function measure(){stops=cards.map(c=>c.offsetLeft+c.offsetWidth/2-rail.clientWidth/2)}
+const nearest=x=>stops.reduce((b,s,i)=>Math.abs(s-x)<Math.abs(stops[b]-x)?i:b,0);
+function go(i){i=Math.max(0,Math.min(cards.length-1,i));target=clamp(stops[i]);kick()}
+function snap(){target=clamp(stops[nearest(target)]);kick()}
+function kick(){$('hint').classList.add('gone');if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){
+  cur+= (target-cur)*(reduce?1:.11);
+  if(Math.abs(target-cur)<.4){cur=target;raf=0}
+  rail.scrollLeft=cur; update();
+  if(raf)raf=requestAnimationFrame(tick);
+}
+function update(){
+  const sl=rail.scrollLeft, mid=rail.clientWidth/2, span=cards[0].offsetWidth+parseFloat(getComputedStyle(rail).columnGap||0);
+  cards.forEach(c=>{
+    const a=Math.min(Math.abs((c.offsetLeft+c.offsetWidth/2-sl-mid)/span),1);
+    c.style.transform=a<.002?'':`scale(${1-.1*a})`;
+    c.style.opacity=1-.6*a;
+    c.style.filter=a<.02?'':`blur(${(a*3).toFixed(2)}px) grayscale(${(a*.7).toFixed(2)})`;
+  });
+  const i=nearest(sl+0); 
+  if(i!==current){current=i}
+  $('s-title').textContent=PROJECTS[current].title;
+  $('s-count').textContent=String(current+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
+  $('s-bar').style.transform=`scaleX(${stops.length>1?sl/Math.max(1,rail.scrollWidth-rail.clientWidth):0})`;
+}
+rail.addEventListener('wheel',e=>{
+  if(coarse) return;
+  e.preventDefault();
+  const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?32:1);
+  if(!raf) cur=rail.scrollLeft;
+  target=clamp(target+d*1.1); kick();
+  clearTimeout(idle); idle=setTimeout(snap,140);
+},{passive:false});
+rail.addEventListener('scroll',()=>{if(!raf){cur=target=rail.scrollLeft;update()}});
+rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;drag={x:e.clientX,t:rail.scrollLeft,moved:false};if(!raf)cur=target=rail.scrollLeft});
+addEventListener('pointermove',e=>{
+  if(!drag)return; const dx=e.clientX-drag.x;
+  if(Math.abs(dx)>4){drag.moved=true;rail.classList.add('drag')}
+  if(drag.moved){target=clamp(drag.t-dx*1.15);kick()}
+});
+addEventListener('pointerup',()=>{
+  if(!drag)return; const m=drag.moved; drag=null; rail.classList.remove('drag');
+  if(m){justDragged=true;setTimeout(()=>justDragged=false,60);snap()}
+});
+addEventListener('keydown',e=>{
+  if(dlg.open)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(current+1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(current-1)}
+  if(e.key==='Home')go(0); if(e.key==='End')go(cards.length-1);
+});
+let lastW=0;
+new ResizeObserver(()=>{
+  const keep=current; measure(); cur=target=clamp(stops[keep]||0); rail.scrollLeft=cur; update(); lastW=rail.clientWidth;
+}).observe(rail);
+measure(); update();
+</script>
+</html>
