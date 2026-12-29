@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishworld</title>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; height:100vh; height:100dvh; overflow:hidden; background:#900000; color:#ff66bd;
+         font-family:'Old Standard TT',serif; text-shadow:3px 4px 5px #0007; }
+  header { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+           align-items:center; text-align:center; pointer-events:none; }
+  p { margin:0; font-size:clamp(1.5rem,4vw,3.5rem); }
+  h1 { margin:0; padding:0 16px; font:400 clamp(4rem,13vw,12rem)/1.1 'Pinyon Script',cursive; }
+  .fish { position:absolute; left:0; top:0; width:150px; text-align:center; }
+  .body { position:relative; height:100px; }
+  svg { width:150px; height:100px; fill:#ff66bd; filter:drop-shadow(3px 4px 3px #0007); }
+  .face { position:absolute; top:22px; left:62px; width:56px; height:56px; border-radius:50%;
+          background:#ffd9ec center/cover; color:#900000; font-size:28px; line-height:56px; text-shadow:none; }
+  .left svg { transform:scaleX(-1); }
+  .left .face { left:32px; }
+</style>
+</head>
+<body>
+<header><p>welcome to</p><h1>Fishworld</h1></header>
+
+<script>
+// Add your friends here. For a photo, put it next to this file and write its name, e.g. photo: "sam.jpg"
+const friends = [
+  { name: "friend 1", photo: "" },
+  { name: "friend 2", photo: "" },
+  { name: "friend 3", photo: "" },
+  { name: "friend 4", photo: "" },
+  { name: "friend 5", photo: "" },
+];
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const fishes = friends.map((friend, i) => {
+  const el = document.createElement("div");
+  el.className = "fish";
+  el.innerHTML = `<div class="body">
+    <svg viewBox="0 0 150 100"><path d="M35 50 L2 18 Q14 50 2 82 Z"/><ellipse cx="88" cy="50" rx="60" ry="42"/><circle cx="130" cy="40" r="5" fill="#900000"/></svg>
+    <div class="face"></div></div><div class="name"></div>`;
+  const face = el.querySelector(".face");
+  if (friend.photo) face.style.backgroundImage = `url("${encodeURI(friend.photo)}")`;
+  else face.textContent = "☺";
+  el.querySelector(".name").textContent = friend.name;
+  document.body.append(el);
+  return {
+    el,
+    x: Math.random() * Math.max(0, innerWidth - 150),
+    y: (i + 0.5) / friends.length,           // spread out from top to bottom
+    speed: (30 + Math.random() * 40) * (i % 2 ? -1 : 1),  // pixels per second
+  };
+});
+
+let last = performance.now();
+function swim(now) {
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  for (const f of fishes) {
+    const maxX = Math.max(0, innerWidth - 150);
+    if (!still) f.x += f.speed * dt;
+    if (f.x > maxX) { f.x = maxX; f.speed = -Math.abs(f.speed); }
+    if (f.x < 0)    { f.x = 0;    f.speed =  Math.abs(f.speed); }
+    const y = f.y * Math.max(0, innerHeight - 130) + (still ? 0 : Math.sin(now / 700 + f.y * 9) * 8);
+    f.el.classList.toggle("left", f.speed < 0);
+    f.el.style.transform = `translate(${f.x}px, ${y}px)`;
+  }
+  requestAnimationFrame(swim);
+}
+requestAnimationFrame(swim);
+</script>
+</body>
+</html>
